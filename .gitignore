@@ -1,0 +1,9 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# Secret keys: never upload these
+.env*
+!.env.example

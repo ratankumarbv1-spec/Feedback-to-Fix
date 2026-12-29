@@ -1,0 +1,25 @@
+number,kind,expected_group
+1,complaint,Late delivery
+2,complaint,Payment fails
+3,complaint,Food is cold
+4,request,Veg-only filter
+5,praise,Praise
+6,complaint,Late delivery
+7,complaint,Payment fails
+8,complaint,Late delivery
+9,complaint,Food is cold
+10,praise,Praise
+11,complaint,Payment fails
+12,complaint,Payment fails
+13,complaint,Late delivery
+14,request,Veg-only filter
+15,complaint,Payment fails
+16,complaint,Late delivery
+17,complaint,Food is cold
+18,complaint,Payment fails
+19,complaint,Late delivery
+20,request,Veg-only filter
+21,complaint,Late delivery
+22,complaint,Payment fails
+23,complaint,Food is cold
+24,complaint,Late delivery
