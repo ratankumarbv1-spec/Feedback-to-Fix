@@ -60,6 +60,7 @@ export const projects = pgTable("projects", {
   status: text("status", { enum: ["draft", "analysed", "failed"] }).notNull().default("draft"),
   lastError: text("last_error"), // why the last analysis failed, in words the user can read
   removedQuotes: integer("removed_quotes").notNull().default(0),
+  // Re-test scores, as percentages.
   lastScore: integer("last_score"),
   previousScore: integer("previous_score"),
   createdAt: time("created_at").notNull().defaultNow(),
@@ -96,8 +97,9 @@ export const corrections = pgTable("corrections", {
   reviewId: uuid("review_id").notNull().references(() => reviews.id, { onDelete: "cascade" }),
   fromTitle: text("from_title").notNull(),
   correctTitle: text("correct_title").notNull(),
+  retestTitle: text("retest_title"), // the group the AI chose in the latest re-test
   createdAt: time("created_at").notNull().defaultNow(),
-}, (t) => [index("corrections_project_id_idx").on(t.projectId)]);
+}, (t) => [index("corrections_project_id_idx").on(t.projectId), uniqueIndex("corrections_review_id_idx").on(t.reviewId)]);
 
 // How many analyses each user has started per day, so one person can't use up the free AI limit.
 export const aiUsage = pgTable("ai_usage", {

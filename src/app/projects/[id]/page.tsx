@@ -19,7 +19,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         <DeleteButton projectId={project.id} />
       </div>
       {project.status === "analysed" ? (
-        <Results reviews={project.reviews} problems={project.problems} ungrouped={project.ungrouped} removedQuotes={project.removedQuotes} />
+        <Results projectId={project.id} corrections={project.corrections.length} reviews={project.reviews} problems={project.problems} ungrouped={project.ungrouped} removedQuotes={project.removedQuotes} />
       ) : (
         <>
           <AnalyseButton projectId={project.id} error={project.lastError} />

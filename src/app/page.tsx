@@ -5,7 +5,7 @@ import { signIn } from "./actions";
 const steps = [
   { title: "Add feedback", text: "Paste reviews or upload a CSV file." },
   { title: "See the problems", text: "Ranked by urgency, each with real customer quotes." },
-  { title: "Fix what matters", text: "Every quote is checked against the original review." },
+  { title: "Correct the AI", text: "Every correction becomes a test, so you can see if the AI improves." },
 ];
 
 const button = "rounded-lg bg-ink px-6 py-3 text-lg font-semibold text-white";

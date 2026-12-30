@@ -51,7 +51,7 @@ We create six:
 
 **quotes**: id, problem_id, review_id, text
 
-**corrections**: id, project_id, review_id, from_title, correct_title, created_at
+**corrections**: id, project_id, review_id, from_title, correct_title, retest_title, created_at
 
 **ai_usage**: user_id, day, runs (10 analyses per user per day)
 
@@ -85,13 +85,14 @@ Rules:
 | Signed out | Sent to the login page |
 | Someone else's project | "Project not found." |
 
-## 6. The five tests
+## 6. The tests
 
 1. A quote that is not in the original review is removed.
 2. Mention counts match the number of different reviews.
 3. An empty or broken CSV returns a clear error.
 4. When the AI fails, the reviews are still saved.
 5. User B cannot open user A's project.
+6. A correction moves the review, updates the counts and scores the AI.
 
 ## 7. Settings to keep secret
 

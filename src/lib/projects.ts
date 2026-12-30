@@ -1,8 +1,8 @@
 import { and, asc, count, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { Db } from "../db/index.ts";
-import { aiUsage, problems, projects, quotes, reviews } from "../db/schema.ts";
-import { analyseFeedback } from "./analyse.ts";
+import { aiUsage, corrections, problems, projects, quotes, reviews } from "../db/schema.ts";
+import { analyseFeedback, sortIntoGroups } from "./analyse.ts";
 import { AppError } from "./errors.ts";
 import { countMentions, rankProblems, type Analysis, type Problem } from "./problems.ts";
 import type { Review } from "./reviews.ts";
@@ -59,11 +59,20 @@ export async function getProject(db: Db, userId: string, projectId: string) {
     return { id, title, summary, kind, severity, quotes: own, mentions: countMentions(own) };
   });
   const grouped = new Set(quoteRows.map((q) => q.review));
+  const ranked = rankProblems(savedProblems);
+  const correctionRows = await db
+    .select({ review: reviews.number, text: reviews.text, from: corrections.fromTitle, correct: corrections.correctTitle, retest: corrections.retestTitle })
+    .from(corrections)
+    .innerJoin(reviews, eq(reviews.id, corrections.reviewId))
+    .where(eq(corrections.projectId, projectId))
+    .orderBy(asc(reviews.number));
 
   return {
     ...project,
     reviews: reviewRows.map(({ number, text }): Review => ({ number, text })),
-    problems: rankProblems(savedProblems),
+    // Groups emptied by corrections go last, but stay available in case the user changes their mind.
+    problems: [...ranked.filter((p) => p.mentions > 0), ...ranked.filter((p) => p.mentions === 0)],
+    corrections: correctionRows,
     ungrouped: reviewRows.map((r) => r.number).filter((n) => !grouped.has(n)),
   };
 }
@@ -123,6 +132,73 @@ async function useDailyRun(db: Db, userId: string): Promise<void> {
     })
     .returning({ runs: aiUsage.runs });
   if (rows.length === 0) {
-    throw new AppError(`You've used all ${DAILY_RUNS} analyses for today. Your reviews are saved, so please try again tomorrow.`, 429);
+    throw new AppError(`You've used all ${DAILY_RUNS} AI runs for today. Your reviews are saved, so please try again tomorrow.`, 429);
   }
+}
+
+// Moves a review to the right problem, and keeps the correction as a test case for the AI.
+export async function moveReview(db: Db, userId: string, projectId: string, reviewNumber: number, toProblemId: string): Promise<void> {
+  if (!isId(projectId)) throw notFound();
+  if (!isId(toProblemId)) throw new AppError("Choose a problem to move it to.");
+
+  await db.transaction(async (tx) => {
+    // Lock the project, so two moves at the same moment can't clash.
+    const [project] = await tx.select({ id: projects.id }).from(projects).where(ownedBy(userId, projectId)).for("update");
+    if (!project) throw notFound();
+
+    const [target] = await tx.select().from(problems).where(and(eq(problems.id, toProblemId), eq(problems.projectId, projectId)));
+    const [review] = await tx.select().from(reviews).where(and(eq(reviews.number, reviewNumber), eq(reviews.projectId, projectId)));
+    if (!target || !review) throw new AppError("That review or problem no longer exists. Refresh the page.", 404);
+
+    const [current] = await tx
+      .select({ quoteId: quotes.id, problemId: problems.id, title: problems.title })
+      .from(quotes)
+      .innerJoin(problems, eq(problems.id, quotes.problemId))
+      .where(eq(quotes.reviewId, review.id));
+    if (current?.problemId === target.id) return;
+
+    if (current) await tx.update(quotes).set({ problemId: target.id }).where(eq(quotes.id, current.quoteId));
+    else await tx.insert(quotes).values({ problemId: target.id, reviewId: review.id, text: review.text });
+
+    // One correction per review: what the AI said first, and what the user says now.
+    const [earlier] = await tx.select().from(corrections).where(eq(corrections.reviewId, review.id));
+    if (earlier && earlier.fromTitle === target.title) {
+      await tx.delete(corrections).where(eq(corrections.id, earlier.id)); // moved back, so the AI was right
+    } else if (earlier) {
+      await tx.update(corrections).set({ correctTitle: target.title, retestTitle: null }).where(eq(corrections.id, earlier.id));
+    } else {
+      await tx.insert(corrections).values({
+        projectId, reviewId: review.id, fromTitle: current?.title ?? "Not grouped", correctTitle: target.title,
+      });
+    }
+  });
+}
+
+// Gives the AI the corrected reviews again, without the answers, and scores it against the user.
+export async function retestProject(db: Db, userId: string, projectId: string, sort = sortIntoGroups): Promise<number> {
+  const project = await getProject(db, userId, projectId);
+  if (!project) throw notFound();
+  if (project.corrections.length === 0) throw new AppError("Move at least one review first, so there is something to test.");
+
+  await useDailyRun(db, userId);
+  const chosen = await sort(
+    project.corrections.map((c) => ({ number: c.review, text: c.text })),
+    project.problems.map(({ title, summary }) => ({ title, summary })),
+  );
+  const answer = (review: number) => chosen.get(review) ?? "No answer";
+  const matches = project.corrections.filter((c) => answer(c.review) === c.correct).length;
+  const score = Math.round((100 * matches) / project.corrections.length);
+
+  await db.transaction(async (tx) => {
+    for (const c of project.corrections) {
+      // Skip a correction the user changed while the AI was working.
+      await tx.update(corrections).set({ retestTitle: answer(c.review) }).where(and(
+        eq(corrections.projectId, projectId),
+        eq(corrections.correctTitle, c.correct),
+        inArray(corrections.reviewId, tx.select({ id: reviews.id }).from(reviews).where(and(eq(reviews.projectId, projectId), eq(reviews.number, c.review)))),
+      ));
+    }
+    await tx.update(projects).set({ previousScore: sql`${projects.lastScore}`, lastScore: score }).where(ownedBy(userId, projectId));
+  });
+  return score;
 }
