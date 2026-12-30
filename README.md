@@ -27,6 +27,7 @@ Open http://localhost:3000. On Mac or Linux, use `cp` instead of `copy`.
 |---|---|---|
 | `npm test` | Runs the automated tests | No |
 | `npm run eval` | Analyses 24 sample reviews and scores the AI against the correct groups | Yes, 1 request |
+| `npm run eval:gym` | The same check on 20 gym reviews that were never used to improve the prompt | Yes, 1 request |
 
 ## How the AI step stays honest
 

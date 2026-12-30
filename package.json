@@ -14,7 +14,8 @@
     "db:push": "drizzle-kit push",
     "check": "node scripts/check.mjs",
     "test": "vitest run",
-    "eval": "node scripts/evaluate.ts"
+    "eval": "node scripts/evaluate.ts",
+    "eval:gym": "node scripts/evaluate.ts gym"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",

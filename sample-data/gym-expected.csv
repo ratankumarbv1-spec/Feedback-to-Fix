@@ -1,0 +1,21 @@
+number,kind,expected_group
+1,complaint,Broken equipment
+2,complaint,Class booking fails
+3,complaint,Wrong charges
+4,complaint,Too crowded
+5,praise,Praise
+6,request,Evening classes
+7,complaint,Class booking fails
+8,complaint,Broken equipment
+9,complaint,Too crowded
+10,complaint,Wrong charges
+11,complaint,Class booking fails
+12,request,Evening classes
+13,complaint,Broken equipment
+14,praise,Praise
+15,complaint,Wrong charges
+16,complaint,Class booking fails
+17,complaint,Too crowded
+18,complaint,Broken equipment
+19,request,Evening classes
+20,complaint,Too crowded

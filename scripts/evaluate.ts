@@ -1,4 +1,5 @@
-// "npm run eval" analyses the 24 sample reviews and scores the AI against the correct answers.
+// "npm run eval" scores the AI on the 24 food delivery reviews, which we use to improve the prompt.
+// "npm run eval:gym" scores it on 20 gym reviews. Never tune the prompt on these: they are the fair check.
 // Each run uses one AI request (two if the first reply is unusable).
 import { existsSync, readFileSync } from "node:fs";
 import { analyseFeedback } from "../src/lib/analyse.ts";
@@ -8,8 +9,9 @@ import { scoreGroups } from "../src/lib/score.ts";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const reviews = parseCsv(readFileSync("sample-data/reviews.csv", "utf8"));
-const expected = new Map(readFileSync("sample-data/expected.csv", "utf8").trim().split(/\r?\n/).slice(1)
+const prefix = process.argv[2] === "gym" ? "gym-" : "";
+const reviews = parseCsv(readFileSync(`sample-data/${prefix}reviews.csv`, "utf8"));
+const expected = new Map(readFileSync(`sample-data/${prefix}expected.csv`, "utf8").trim().split(/\r?\n/).slice(1)
   .map((line) => line.split(",")).map(([number, , group]) => [Number(number), group] as const));
 
 try {
