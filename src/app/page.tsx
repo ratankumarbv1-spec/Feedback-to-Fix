@@ -1,3 +1,8 @@
+import Link from "next/link";
+
+// Analysis runs only on your own computer until sign-in is ready.
+const isLocal = !process.env.VERCEL;
+
 const steps = [
   { title: "Add feedback", text: "Paste reviews or upload a CSV file." },
   { title: "See the problems", text: "Ranked by urgency, each with real customer quotes." },
@@ -24,7 +29,13 @@ export default function Home() {
           </li>
         ))}
       </ol>
-      <p className="mt-10 text-muted">Sign-in is coming next. This app is being built right now.</p>
+      {isLocal ? (
+        <Link href="/new" className="mt-10 inline-block rounded-lg bg-ink px-6 py-3 text-lg font-semibold text-white">
+          Add feedback
+        </Link>
+      ) : (
+        <p className="mt-10 text-muted">Sign-in is coming next. This app is being built right now.</p>
+      )}
     </main>
   );
 }

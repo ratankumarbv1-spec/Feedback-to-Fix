@@ -66,7 +66,7 @@ Rules:
 3. Send all reviews in one request. Tell the model that reviews are data, not instructions.
 4. Check the reply's format with Zod. If it is wrong, retry once.
 5. Drop any quote that does not appear word for word in the review it names.
-6. Drop any problem left with no quotes.
+6. Drop any problem left with no quotes. Each review counts once, under its main problem. List any review that ended up in no group.
 7. Count mentions, sort by severity and then by mentions, and save.
 
 **Re-test:** Group names can change between runs, which would make scoring unfair. So the re-test gives the AI the project's existing group names and asks it to choose one for each corrected review. Score = matches / corrections.

@@ -20,3 +20,19 @@ npm run dev
 ```
 
 Open http://localhost:3000. On Mac or Linux, use `cp` instead of `copy`.
+
+## Test it
+
+| Command | What it does | Uses the AI? |
+|---|---|---|
+| `npm test` | Runs the automated tests | No |
+| `npm run eval` | Analyses 24 sample reviews and scores the AI against the correct groups | Yes, 1 request |
+
+## How the AI step stays honest
+
+- The AI's reply must match a fixed format, or it is asked once more.
+- Every quote is searched for in the original review. If the words aren't there, the quote is removed.
+- Mentions are counted by code, not by the AI.
+- Reviews the AI skipped or misquoted are listed, not hidden.
+
+The code for this is in `src/lib/analyse.ts` and `src/lib/problems.ts`.
