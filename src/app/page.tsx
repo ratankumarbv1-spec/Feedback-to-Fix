@@ -1,15 +1,19 @@
 import Link from "next/link";
-
-// Analysis runs only on your own computer until sign-in is ready.
-const isLocal = !process.env.VERCEL;
+import { getUser } from "@/lib/auth";
+import { signIn } from "./actions";
 
 const steps = [
   { title: "Add feedback", text: "Paste reviews or upload a CSV file." },
   { title: "See the problems", text: "Ranked by urgency, each with real customer quotes." },
-  { title: "Correct the AI", text: "Every correction becomes a test the AI must pass." },
+  { title: "Fix what matters", text: "Every quote is checked against the original review." },
 ];
 
-export default function Home() {
+const button = "rounded-lg bg-ink px-6 py-3 text-lg font-semibold text-white";
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ signin?: string }> }) {
+  const failed = (await searchParams).signin === "failed";
+  const user = await getUser();
+
   return (
     <main className="mx-auto max-w-5xl px-6 py-16 sm:py-24">
       <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
@@ -18,6 +22,14 @@ export default function Home() {
       <p className="mt-6 max-w-2xl text-xl sm:text-2xl">
         Turn customer reviews into a ranked list of problems, backed by real quotes.
       </p>
+      <div className="mt-8">
+        {user ? (
+          <Link href="/projects" className={`inline-block ${button}`}>Go to your projects</Link>
+        ) : (
+          <form action={signIn}><button className={`cursor-pointer ${button}`}>Continue with Google</button></form>
+        )}
+        {failed && <p role="alert" className="mt-4 font-medium text-red-800">Sign-in didn&apos;t finish. Please try again.</p>}
+      </div>
       <ol className="mt-14 grid gap-5 sm:grid-cols-3">
         {steps.map((step, i) => (
           <li key={step.title} className="rounded-xl border border-line bg-white p-6">
@@ -29,13 +41,6 @@ export default function Home() {
           </li>
         ))}
       </ol>
-      {isLocal ? (
-        <Link href="/new" className="mt-10 inline-block rounded-lg bg-ink px-6 py-3 text-lg font-semibold text-white">
-          Add feedback
-        </Link>
-      ) : (
-        <p className="mt-10 text-muted">Sign-in is coming next. This app is being built right now.</p>
-      )}
     </main>
   );
 }

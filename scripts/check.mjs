@@ -18,6 +18,10 @@ if (!existsSync(".env.local")) {
     else if (!/^postgres(ql)?:\/\//.test(value)) bad(`${key} should start with postgresql://`);
     else good(`${key} is set`);
   }
+  for (const key of ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "BETTER_AUTH_SECRET", "BETTER_AUTH_URL"]) {
+    if (process.env[key]) good(`${key} is set`);
+    else bad(`${key} is empty`);
+  }
   if (process.env.GEMINI_API_KEY) good("GEMINI_API_KEY is set (not tested yet)");
   else bad("GEMINI_API_KEY is empty");
 
@@ -28,10 +32,10 @@ if (!existsSync(".env.local")) {
       good("Connected to the database");
       const { rows } = await client.query(
         "select count(*)::int as n from information_schema.tables where table_schema = 'public' and table_name = any($1)",
-        [["user", "session", "account", "verification", "projects", "reviews", "problems", "quotes", "corrections"]],
+        [["user", "session", "account", "verification", "projects", "reviews", "problems", "quotes", "corrections", "ai_usage"]],
       );
-      if (rows[0].n === 9) good("All 9 tables exist");
-      else bad(`${rows[0].n} of 9 tables exist. Run: npm run db:push`);
+      if (rows[0].n === 10) good("All 10 tables exist");
+      else bad(`${rows[0].n} of 10 tables exist. Run: npm run db:push`);
     } catch (error) {
       bad(`Could not use the database (${error.code ?? error.message})`);
     } finally {

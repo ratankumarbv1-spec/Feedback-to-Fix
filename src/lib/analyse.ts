@@ -71,8 +71,8 @@ export async function analyseFeedback(reviews: Review[], askAi: AskAi = askGemin
       }
     }
   }
-  if (busy) throw new AppError("The AI is very busy right now. Your reviews are still here, so try again in a minute.", 503);
-  throw new AppError("The analysis didn't finish. Your reviews are still here, so you can try again.", 502);
+  if (busy) throw new AppError("The AI is very busy right now. Your reviews are saved, so try again in a minute.", 503);
+  throw new AppError("The analysis didn't finish. Your reviews are saved, so you can try again.", 502);
 }
 
 function readReply(text: string): AiReply {

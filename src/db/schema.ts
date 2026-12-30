@@ -1,8 +1,8 @@
-import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, date, index, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
 
-// ---------- Better Auth tables (used from Phase 3) ----------
+// ---------- Better Auth tables ----------
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -58,6 +58,8 @@ export const projects = pgTable("projects", {
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   status: text("status", { enum: ["draft", "analysed", "failed"] }).notNull().default("draft"),
+  lastError: text("last_error"), // why the last analysis failed, in words the user can read
+  removedQuotes: integer("removed_quotes").notNull().default(0),
   lastScore: integer("last_score"),
   previousScore: integer("previous_score"),
   createdAt: time("created_at").notNull().defaultNow(),
@@ -96,3 +98,10 @@ export const corrections = pgTable("corrections", {
   correctTitle: text("correct_title").notNull(),
   createdAt: time("created_at").notNull().defaultNow(),
 }, (t) => [index("corrections_project_id_idx").on(t.projectId)]);
+
+// How many analyses each user has started per day, so one person can't use up the free AI limit.
+export const aiUsage = pgTable("ai_usage", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  day: date("day").notNull(),
+  runs: integer("runs").notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.day] })]);

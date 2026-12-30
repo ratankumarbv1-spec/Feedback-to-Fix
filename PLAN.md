@@ -41,9 +41,9 @@ The demo at `/demo` shows a saved result from a file. It uses no login, database
 
 Better Auth creates four: `user`, `session`, `account`, `verification`.
 
-We create five:
+We create six:
 
-**projects**: id, user_id (owner), name, status (draft, analysed, failed), last_score, previous_score, created_at
+**projects**: id, user_id (owner), name, status (draft, analysed, failed), last_score, previous_score, last_error, removed_quotes, created_at
 
 **reviews**: id, project_id, number, text
 
@@ -52,6 +52,8 @@ We create five:
 **quotes**: id, problem_id, review_id, text
 
 **corrections**: id, project_id, review_id, from_title, correct_title, created_at
+
+**ai_usage**: user_id, day, runs (10 analyses per user per day)
 
 Rules:
 

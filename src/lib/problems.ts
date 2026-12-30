@@ -59,7 +59,7 @@ export function countMentions(quotes: Quote[]): number {
 }
 
 // Most urgent first, then most mentioned. Praise goes last, because there is nothing to fix.
-export function rankProblems(problems: Problem[]): Problem[] {
+export function rankProblems<T extends Problem>(problems: T[]): T[] {
   return [...problems].sort((a, b) =>
     Number(a.kind === "praise") - Number(b.kind === "praise") ||
     SEVERITY[a.severity] - SEVERITY[b.severity] ||

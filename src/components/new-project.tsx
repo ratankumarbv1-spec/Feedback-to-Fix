@@ -1,19 +1,19 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { Analysis } from "@/lib/problems";
 import { parseCsv, parsePastedText, type Review } from "@/lib/reviews";
-import { Results } from "./results";
 
-const primary = "rounded-lg bg-ink px-5 py-3 font-semibold text-white disabled:opacity-60";
+const primary = "cursor-pointer rounded-lg bg-ink px-5 py-3 font-semibold text-white disabled:opacity-60";
 const secondary = "cursor-pointer rounded-lg border border-line bg-white px-5 py-3 font-semibold";
 
-export function Workspace() {
+export function NewProject() {
+  const router = useRouter();
+  const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [csv, setCsv] = useState<{ name: string; reviews: Review[] } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ reviews: Review[]; analysis: Analysis } | null>(null);
 
   const pastedCount = text.split("\n").filter((line) => line.trim()).length;
   const count = csv ? csv.reviews.length : pastedCount;
@@ -28,8 +28,9 @@ export function Workspace() {
     }
   }
 
-  async function analyse() {
+  async function saveAndAnalyse() {
     setError("");
+    if (!name.trim()) return setError("Give your project a name.");
     let reviews: Review[];
     try {
       reviews = csv ? csv.reviews : parsePastedText(text);
@@ -40,29 +41,38 @@ export function Workspace() {
 
     setBusy(true);
     try {
-      const response = await fetch("/api/analyse", {
+      // First save the reviews, so nothing is lost if the AI fails.
+      const response = await fetch("/api/projects", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reviews: reviews.map((r) => r.text) }),
+        body: JSON.stringify({ name, reviews: reviews.map((r) => r.text) }),
       });
       const data = await response.json();
-      if (response.ok) setResult({ reviews, analysis: data });
-      else setError(data.error);
+      if (!response.ok) {
+        setError(data.error);
+        setBusy(false);
+        return;
+      }
+      // Then analyse. The project page shows the results, or what went wrong and a retry button.
+      await fetch(`/api/projects/${data.id}/analyse`, { method: "POST" }).catch(() => null);
+      router.push(`/projects/${data.id}`);
     } catch {
       setError("We couldn't reach the app. Check your connection and try again.");
-    } finally {
       setBusy(false);
     }
   }
 
-  if (result) return <Results {...result} onBack={() => setResult(null)} />;
-
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">Add feedback</h1>
+      <h1 className="text-3xl font-bold tracking-tight">New project</h1>
       <p className="mt-2 text-muted">Use made-up or public reviews only. They are sent to Google&apos;s AI.</p>
 
       <div className="mt-6 rounded-xl border border-line bg-white p-6">
+        <label htmlFor="name" className="font-semibold">Project name</label>
+        <input
+          id="name" value={name} maxLength={80} disabled={busy} onChange={(e) => setName(e.target.value)}
+          placeholder="TiffinBox, December" className="mt-2 mb-6 block w-full max-w-md rounded-lg border border-line px-4 py-3"
+        />
         {csv ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -90,7 +100,7 @@ export function Workspace() {
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-4">
-          <button className={primary} onClick={analyse} disabled={busy}>
+          <button className={primary} onClick={saveAndAnalyse} disabled={busy}>
             {busy ? "Reading your reviews…" : "Analyse feedback"}
           </button>
           <label className={`${secondary} focus-within:outline-2 ${busy ? "pointer-events-none opacity-60" : ""}`}>
