@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { AnalysePanel, DeleteButton } from "@/components/project-buttons";
+import { ProjectName } from "@/components/project-name";
 import { SavedResults } from "@/components/saved-results";
 import { Split } from "@/components/ui";
 import { getDb } from "@/db";
@@ -11,7 +12,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const project = await getProject(getDb(), user.id, (await params).id);
   if (!project) notFound();
 
-  const heading = <h1 className="text-3xl break-words sm:text-4xl">{project.name}</h1>;
+  const heading = <ProjectName projectId={project.id} name={project.name} />;
 
   if (project.status === "analysed") {
     return (

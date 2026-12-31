@@ -100,53 +100,18 @@
   "problems": [
     {
       "id": "demo-1",
-      "title": "Payment and checkout failures",
-      "summary": "Customers experience payment errors, double charges, and frozen checkout pages.",
+      "title": "Late delivery times",
+      "summary": "Orders arrive significantly later than expected or scheduled.",
       "kind": "complaint",
       "severity": "high",
-      "mentions": 7,
-      "quotes": [
-        {
-          "review": 2,
-          "text": "Paid twice and the order still failed. Fix this!"
-        },
-        {
-          "review": 7,
-          "text": "Payment page froze and I had to start over."
-        },
-        {
-          "review": 11,
-          "text": "Waited, and my coupon never applied."
-        },
-        {
-          "review": 12,
-          "text": "Card declined but the money was still taken."
-        },
-        {
-          "review": 15,
-          "text": "App crashed when I pressed Pay."
-        },
-        {
-          "review": 18,
-          "text": "UPI keeps failing on my phone."
-        },
-        {
-          "review": 22,
-          "text": "Money was cut from my account but no order was placed."
-        }
-      ]
-    },
-    {
-      "id": "demo-2",
-      "title": "Late delivery times",
-      "summary": "Orders arrive long after customers expect them.",
-      "kind": "complaint",
-      "severity": "medium",
-      "mentions": 7,
       "quotes": [
         {
           "review": 1,
           "text": "Food came 50 minutes late."
+        },
+        {
+          "review": 6,
+          "text": "Rider got lost again. Third time this month."
         },
         {
           "review": 8,
@@ -172,15 +137,49 @@
           "review": 24,
           "text": "It is 9 pm and I am still waiting for my 7:30 order."
         }
-      ]
+      ],
+      "mentions": 8
+    },
+    {
+      "id": "demo-2",
+      "title": "Payment failures and double charges",
+      "summary": "Customers experience payment freezes, card declines with deductions, and duplicate charges without successful orders.",
+      "kind": "complaint",
+      "severity": "high",
+      "quotes": [
+        {
+          "review": 2,
+          "text": "Paid twice and the order still failed. Fix this!"
+        },
+        {
+          "review": 7,
+          "text": "Payment page froze and I had to start over."
+        },
+        {
+          "review": 12,
+          "text": "Card declined but the money was still taken."
+        },
+        {
+          "review": 15,
+          "text": "App crashed when I pressed Pay."
+        },
+        {
+          "review": 18,
+          "text": "UPI keeps failing on my phone."
+        },
+        {
+          "review": 22,
+          "text": "Money was cut from my account but no order was placed."
+        }
+      ],
+      "mentions": 6
     },
     {
       "id": "demo-3",
       "title": "Food arrives cold",
-      "summary": "Hot dishes are cold or lukewarm on arrival.",
+      "summary": "Dishes are delivered cold or lukewarm, affecting quality.",
       "kind": "complaint",
       "severity": "medium",
-      "mentions": 4,
       "quotes": [
         {
           "review": 3,
@@ -198,29 +197,29 @@
           "review": 23,
           "text": "Rotis were cold and hard."
         }
-      ]
+      ],
+      "mentions": 4
     },
     {
       "id": "demo-4",
-      "title": "Delivery riders get lost",
-      "summary": "Riders repeatedly lose their way to the customer.",
+      "title": "Coupons do not apply",
+      "summary": "Discount coupons fail to apply during checkout.",
       "kind": "complaint",
       "severity": "medium",
-      "mentions": 1,
       "quotes": [
         {
-          "review": 6,
-          "text": "Rider got lost again. Third time this month."
+          "review": 11,
+          "text": "Waited, and my coupon never applied."
         }
-      ]
+      ],
+      "mentions": 1
     },
     {
       "id": "demo-5",
-      "title": "Add vegetarian menu filter",
-      "summary": "Customers want to see only vegetarian dishes.",
+      "title": "Request for vegetarian filter",
+      "summary": "Users want a vegetarian filter to hide non-veg dishes easily.",
       "kind": "request",
       "severity": "low",
-      "mentions": 3,
       "quotes": [
         {
           "review": 4,
@@ -234,15 +233,15 @@
           "review": 20,
           "text": "Let me set veg only once so I don't have to check every dish."
         }
-      ]
+      ],
+      "mentions": 3
     },
     {
       "id": "demo-6",
-      "title": "Positive feedback",
-      "summary": "Customers like the food and the lunch plan.",
+      "title": "Great food and value",
+      "summary": "Customers appreciate the quality of the dal, monthly lunch plan, and overall value.",
       "kind": "praise",
       "severity": "low",
-      "mentions": 2,
       "quotes": [
         {
           "review": 5,
@@ -252,7 +251,8 @@
           "review": 10,
           "text": "Love the monthly lunch plan, great value."
         }
-      ]
+      ],
+      "mentions": 2
     }
   ],
   "ungrouped": [],

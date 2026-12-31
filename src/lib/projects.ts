@@ -16,10 +16,15 @@ const ownedBy = (userId: string, projectId: string) => and(eq(projects.id, proje
 const isId = (id: string) => z.uuid().safeParse(id).success;
 const notFound = () => new AppError("Project not found.", 404);
 
+function checkName(name: string): string {
+  const clean = name.replace(/\s+/g, " ").trim();
+  if (!clean) throw new AppError("Give your project a name.");
+  if (clean.length > 80) throw new AppError("Please keep the project name under 80 characters.");
+  return clean;
+}
+
 export async function createProject(db: Db, userId: string, name: string, list: Review[]): Promise<string> {
-  const cleanName = name.trim();
-  if (!cleanName) throw new AppError("Give your project a name.");
-  if (cleanName.length > 80) throw new AppError("Please keep the project name under 80 characters.");
+  const cleanName = checkName(name);
 
   const [{ total }] = await db.select({ total: count() }).from(projects).where(eq(projects.userId, userId));
   if (total >= MAX_PROJECTS) throw new AppError(`You have ${MAX_PROJECTS} projects, which is the limit. Delete one to add another.`);
@@ -75,6 +80,13 @@ export async function getProject(db: Db, userId: string, projectId: string) {
     corrections: correctionRows,
     ungrouped: reviewRows.map((r) => r.number).filter((n) => !grouped.has(n)),
   };
+}
+
+export async function renameProject(db: Db, userId: string, projectId: string, name: string): Promise<void> {
+  const cleanName = checkName(name);
+  if (!isId(projectId)) throw notFound();
+  const renamed = await db.update(projects).set({ name: cleanName }).where(ownedBy(userId, projectId)).returning({ id: projects.id });
+  if (renamed.length === 0) throw notFound();
 }
 
 export async function deleteProject(db: Db, userId: string, projectId: string): Promise<void> {

@@ -5,7 +5,7 @@ import { beforeAll, expect, test, vi } from "vitest";
 import type { Db } from "../src/db/index.ts";
 import * as schema from "../src/db/schema.ts";
 import { analyseFeedback } from "../src/lib/analyse.ts";
-import { analyseProject, createProject, deleteProject, getProject, listProjects, moveReview, retestProject } from "../src/lib/projects.ts";
+import { analyseProject, createProject, deleteProject, getProject, listProjects, moveReview, renameProject, retestProject } from "../src/lib/projects.ts";
 import { toReviews } from "../src/lib/reviews.ts";
 
 let db: Db;
@@ -54,6 +54,7 @@ test("5. one user cannot see, change or delete another user's project", async ()
   expect(await listProjects(db, "ben")).toEqual([]);
   await expect(analyseProject(db, "ben", id, askedAi)).rejects.toThrow("Project not found.");
   await expect(deleteProject(db, "ben", id)).rejects.toThrow("Project not found.");
+  await expect(renameProject(db, "ben", id, "Taken over")).rejects.toThrow("Project not found.");
   await expect(moveReview(db, "ben", id, 1, crypto.randomUUID())).rejects.toThrow("Project not found.");
   await expect(retestProject(db, "ben", id, askedAi)).rejects.toThrow("Project not found.");
   expect(askedAi).not.toHaveBeenCalled();
@@ -87,4 +88,15 @@ test("6. a correction moves the review, updates the counts, and is used to score
   // Moving it back means the AI was right all along, so the correction goes away.
   await moveReview(db, "asha", id, 2, (await find("Late delivery")).id);
   expect((await getProject(db, "asha", id))!.corrections).toEqual([]);
+});
+
+test("9. a project can be renamed, but not to an empty or very long name", async () => {
+  const id = await createProject(db, "asha", "Old name", reviews);
+
+  await renameProject(db, "asha", id, "  TiffinBox   January ");
+  expect((await getProject(db, "asha", id))?.name).toBe("TiffinBox January");
+
+  await expect(renameProject(db, "asha", id, "   ")).rejects.toThrow("Give your project a name.");
+  await expect(renameProject(db, "asha", id, "x".repeat(81))).rejects.toThrow("under 80 characters");
+  expect((await getProject(db, "asha", id))?.name).toBe("TiffinBox January");
 });
