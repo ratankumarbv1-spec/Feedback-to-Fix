@@ -4,12 +4,11 @@ import type { Db } from "../db/index.ts";
 import { aiUsage, corrections, problems, projects, quotes, reviews } from "../db/schema.ts";
 import { analyseFeedback, sortIntoGroups } from "./analyse.ts";
 import { AppError } from "./errors.ts";
-import { countMentions, rankProblems, type Analysis, type Problem } from "./problems.ts";
+import { countMentions, orderProblems, type Analysis, type SavedProblem } from "./problems.ts";
 import type { Review } from "./reviews.ts";
 
 export const DAILY_RUNS = 10;
-
-export type SavedProblem = Problem & { id: string };
+export const MAX_PROJECTS = 50;
 
 // Authorization: what may this user see? Every function here takes the signed-in user's id
 // and only touches projects they own. Someone else's project looks the same as a missing one.
@@ -21,6 +20,9 @@ export async function createProject(db: Db, userId: string, name: string, list: 
   const cleanName = name.trim();
   if (!cleanName) throw new AppError("Give your project a name.");
   if (cleanName.length > 80) throw new AppError("Please keep the project name under 80 characters.");
+
+  const [{ total }] = await db.select({ total: count() }).from(projects).where(eq(projects.userId, userId));
+  if (total >= MAX_PROJECTS) throw new AppError(`You have ${MAX_PROJECTS} projects, which is the limit. Delete one to add another.`);
 
   // A transaction saves everything or nothing, so a project never ends up with half its reviews.
   return db.transaction(async (tx) => {
@@ -59,7 +61,6 @@ export async function getProject(db: Db, userId: string, projectId: string) {
     return { id, title, summary, kind, severity, quotes: own, mentions: countMentions(own) };
   });
   const grouped = new Set(quoteRows.map((q) => q.review));
-  const ranked = rankProblems(savedProblems);
   const correctionRows = await db
     .select({ review: reviews.number, text: reviews.text, from: corrections.fromTitle, correct: corrections.correctTitle, retest: corrections.retestTitle })
     .from(corrections)
@@ -70,8 +71,7 @@ export async function getProject(db: Db, userId: string, projectId: string) {
   return {
     ...project,
     reviews: reviewRows.map(({ number, text }): Review => ({ number, text })),
-    // Groups emptied by corrections go last, but stay available in case the user changes their mind.
-    problems: [...ranked.filter((p) => p.mentions > 0), ...ranked.filter((p) => p.mentions === 0)],
+    problems: orderProblems(savedProblems),
     corrections: correctionRows,
     ungrouped: reviewRows.map((r) => r.number).filter((n) => !grouped.has(n)),
   };

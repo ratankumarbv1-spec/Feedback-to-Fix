@@ -93,6 +93,8 @@ Rules:
 4. When the AI fails, the reviews are still saved.
 5. User B cannot open user A's project.
 6. A correction moves the review, updates the counts and scores the AI.
+7. A copied issue is correct and can't contain working links or @mentions.
+8. Every quote in the demo is real.
 
 ## 7. Settings to keep secret
 

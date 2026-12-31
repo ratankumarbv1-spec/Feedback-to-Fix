@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { parseCsv, parsePastedText, type Review } from "@/lib/reviews";
+import { Reading } from "./reading";
+import { button, ErrorNote, Split } from "./ui";
 
-const primary = "cursor-pointer rounded-lg bg-ink px-5 py-3 font-semibold text-white disabled:opacity-60";
-const secondary = "cursor-pointer rounded-lg border border-line bg-white px-5 py-3 font-semibold";
+const field = "mt-2 rounded-[3px] border border-night/40 bg-white px-4 py-2.5 placeholder:text-slate";
 
 export function NewProject() {
   const router = useRouter();
@@ -62,51 +63,55 @@ export function NewProject() {
     }
   }
 
-  return (
+  const panel = (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">New project</h1>
-      <p className="mt-2 text-muted">Use made-up or public reviews only. They are sent to Google&apos;s AI.</p>
+      <h1 className="text-3xl sm:text-4xl">New project</h1>
+      <p className="mt-4 text-ash">Add up to 100 reviews. The AI sorts them into problems, and every quote is checked against the original.</p>
+      <p className="mt-4 text-ash">Use made-up or public reviews only. They are sent to Google&apos;s AI.</p>
+    </>
+  );
 
-      <div className="mt-6 rounded-xl border border-line bg-white p-6">
+  if (busy) return <Split panel={panel}><Reading count={count} /></Split>;
+
+  return (
+    <Split panel={panel}>
+      <div className="max-w-3xl">
         <label htmlFor="name" className="font-semibold">Project name</label>
         <input
-          id="name" value={name} maxLength={80} disabled={busy} onChange={(e) => setName(e.target.value)}
-          placeholder="TiffinBox, December" className="mt-2 mb-6 block w-full max-w-md rounded-lg border border-line px-4 py-3"
+          id="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)}
+          placeholder="TiffinBox, December" className={`${field} mb-6 block w-full max-w-md`}
         />
         {csv ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-semibold">{csv.name}</p>
-              <button className="font-semibold underline" onClick={() => setCsv(null)} disabled={busy}>Remove file</button>
+              <button className={button.text} onClick={() => setCsv(null)}>Remove file</button>
             </div>
-            <ol className="mt-4 max-h-80 divide-y divide-line overflow-y-auto rounded-lg border border-line">
+            <ol className="mt-3 max-h-96 overflow-y-auto rounded-[3px] bg-white">
               {csv.reviews.map((r) => (
-                <li key={r.number} className="flex gap-4 px-4 py-3">
-                  <span className="w-6 shrink-0 text-muted">{r.number}</span>{r.text}
+                <li key={r.number} className="flex gap-5 border-b border-silver px-5 py-2.5">
+                  <span className="w-6 shrink-0 text-slate">{r.number}</span><span className="min-w-0 break-words">{r.text}</span>
                 </li>
               ))}
             </ol>
           </>
         ) : (
           <>
-            <label htmlFor="reviews" className="font-semibold">Paste reviews, one per line</label>
+            <label htmlFor="reviews" className="font-semibold">Reviews, one per line</label>
             <textarea
-              id="reviews" rows={10} value={text} disabled={busy}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={"Food came 50 minutes late.\nPaid twice and the order still failed."}
-              className="mt-2 w-full rounded-lg border border-line p-4"
+              id="reviews" rows={11} value={text} onChange={(e) => setText(e.target.value)}
+              placeholder={"Food came 50 minutes late.\nPaid twice and the order still failed."} className={`${field} block w-full`}
             />
           </>
         )}
 
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <button className={primary} onClick={saveAndAnalyse} disabled={busy}>
-            {busy ? "Reading your reviews…" : "Analyse feedback"}
-          </button>
-          <label className={`${secondary} focus-within:outline-2 ${busy ? "pointer-events-none opacity-60" : ""}`}>
+        {error && <div className="mt-5"><ErrorNote>{error}</ErrorNote></div>}
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <button className={button.red} onClick={saveAndAnalyse}>Analyse feedback</button>
+          <label className={`${button.outline} has-focus-visible:outline-2 has-focus-visible:outline-offset-3`}>
             Upload CSV
             <input
-              type="file" accept=".csv,text/csv" className="sr-only" disabled={busy}
+              type="file" accept=".csv,text/csv" className="sr-only"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 e.target.value = ""; // lets the same file be chosen again
@@ -114,11 +119,9 @@ export function NewProject() {
               }}
             />
           </label>
-          <span className="text-muted">{count} {count === 1 ? "review" : "reviews"}</span>
+          <span className="ml-1 text-slate">{count} {count === 1 ? "review" : "reviews"}</span>
         </div>
-        {busy && <p role="status" className="mt-4 text-muted">This usually takes a few seconds, but can take up to 90.</p>}
-        {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 font-medium text-red-800">{error}</p>}
       </div>
-    </>
+    </Split>
   );
 }

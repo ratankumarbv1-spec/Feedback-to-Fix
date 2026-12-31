@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { button, ErrorNote } from "./ui";
 
 export function RetestButton({ projectId }: { projectId: string }) {
   const router = useRouter();
@@ -21,10 +22,10 @@ export function RetestButton({ projectId }: { projectId: string }) {
 
   return (
     <div>
-      <button className="cursor-pointer rounded-lg bg-ink px-5 py-3 font-semibold text-white disabled:opacity-60" onClick={retest} disabled={busy}>
+      <button className={button.red} onClick={retest} disabled={busy}>
         {busy ? "Testing the AI…" : "Re-test the AI"}
       </button>
-      {error && <p role="alert" className="mt-3 font-medium text-red-800">{error}</p>}
+      {error && <div className="mt-4"><ErrorNote>{error}</ErrorNote></div>}
     </div>
   );
 }

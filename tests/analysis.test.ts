@@ -1,4 +1,6 @@
 import { expect, test } from "vitest";
+import demo from "../src/data/demo.json";
+import { issueText } from "../src/lib/issue.ts";
 import { buildAnalysis, type AiReply } from "../src/lib/problems.ts";
 import { parseCsv, toReviews } from "../src/lib/reviews.ts";
 
@@ -54,4 +56,25 @@ test("3. an empty or broken CSV returns a clear error", () => {
   expect(parseCsv('number,review\r\n1,"Late, cold and ""stale""\nagain"\r\n')).toEqual([
     { number: 1, text: 'Late, cold and "stale" again' },
   ]);
+});
+
+test("7. a copied issue has the facts, and review text can't add links or @mentions", () => {
+  const [found] = buildAnalysis({
+    problems: [problem("Late delivery", [{ review: 1, quote: "Late again @support, see [this](https://bad.example)" }])],
+  }, toReviews(["Late again @support, see [this](https://bad.example)"])).problems;
+  const text = issueText(found);
+
+  expect(text).toContain("## Late delivery");
+  expect(text).toContain("**Priority:** High, from 1 review");
+  expect(text).toContain("(review 1)");
+  expect(text).not.toContain("@support");
+  expect(text).not.toContain("[this](");
+  expect(text).not.toContain("https://");
+});
+
+test("8. every quote in the demo is real", () => {
+  for (const { mentions, quotes } of demo.problems) {
+    expect(mentions).toBe(quotes.length);
+    for (const q of quotes) expect(demo.reviews.find((r) => r.number === q.review)?.text).toContain(q.text);
+  }
 });

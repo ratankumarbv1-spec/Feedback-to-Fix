@@ -15,6 +15,7 @@ export const aiReplySchema = z.object({
 export type AiReply = z.infer<typeof aiReplySchema>;
 export type Quote = { review: number; text: string };
 export type Problem = Omit<AiReply["problems"][number], "quotes"> & { mentions: number; quotes: Quote[] };
+export type SavedProblem = Problem & { id: string };
 export type Analysis = {
   problems: Problem[];
   removedQuotes: Quote[]; // the AI used these words, but they are not in the review it named
@@ -64,6 +65,23 @@ export function rankProblems<T extends Problem>(problems: T[]): T[] {
     Number(a.kind === "praise") - Number(b.kind === "praise") ||
     SEVERITY[a.severity] - SEVERITY[b.severity] ||
     b.mentions - a.mentions);
+}
+
+// Ranks a project's problems. Groups emptied by corrections go last, but stay available
+// in case the user changes their mind.
+export function orderProblems<T extends Problem>(problems: T[]): T[] {
+  const ranked = rankProblems(problems);
+  return [...ranked.filter((p) => p.mentions > 0), ...ranked.filter((p) => p.mentions === 0)];
+}
+
+// Moves a review between problems without a database. The demo uses this.
+export function moveQuote(problems: SavedProblem[], review: Review, toId: string): SavedProblem[] {
+  const quote = problems.flatMap((p) => p.quotes).find((q) => q.review === review.number) ?? { review: review.number, text: review.text };
+  return orderProblems(problems.map((p) => {
+    const others = p.quotes.filter((q) => q.review !== review.number);
+    const quotes = p.id === toId ? [...others, quote].sort((a, b) => a.review - b.review) : others;
+    return { ...p, quotes, mentions: countMentions(quotes) };
+  }));
 }
 
 // Looks for the quote word for word and returns the review's own text, or null if it isn't there.

@@ -15,6 +15,7 @@
     "check": "node scripts/check.mjs",
     "test": "vitest run",
     "eval": "node scripts/evaluate.ts",
+    "demo:save": "node scripts/save-demo.ts",
     "eval:gym": "node scripts/evaluate.ts gym"
   },
   "dependencies": {

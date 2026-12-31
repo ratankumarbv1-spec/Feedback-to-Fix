@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { button, SiteHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { signOut } from "../actions";
 
@@ -6,14 +7,11 @@ export default async function ProjectsLayout({ children }: { children: React.Rea
   const user = await requireUser();
   return (
     <>
-      <header className="flex items-center justify-between gap-4 bg-ink px-6 py-4 text-white">
-        <Link href="/projects" className="rounded bg-marker px-2 py-1 font-bold text-ink">Feedback-to-Fix</Link>
-        <div className="flex min-w-0 items-center gap-4">
-          <span className="hidden truncate sm:block">{user.name}</span>
-          <form action={signOut}><button className="cursor-pointer whitespace-nowrap font-semibold underline">Sign out</button></form>
-        </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-6 py-10">{children}</main>
+      <SiteHeader home="/projects" nav={<Link href="/projects" className="text-ash transition-colors hover:text-pale max-sm:hidden">Projects</Link>}>
+        <span className="hidden truncate text-ash sm:block">{user.name}</span>
+        <form action={signOut}><button className={`${button.text} whitespace-nowrap`}>Sign out</button></form>
+      </SiteHeader>
+      {children}
     </>
   );
 }

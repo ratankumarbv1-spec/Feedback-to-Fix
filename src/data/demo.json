@@ -1,0 +1,260 @@
+{
+  "reviews": [
+    {
+      "number": 1,
+      "text": "Food came 50 minutes late."
+    },
+    {
+      "number": 2,
+      "text": "Paid twice and the order still failed. Fix this!"
+    },
+    {
+      "number": 3,
+      "text": "Curry arrived cold. Not worth the price."
+    },
+    {
+      "number": 4,
+      "text": "Please add a veg-only filter to the menu."
+    },
+    {
+      "number": 5,
+      "text": "Best dal in town, my office loves it."
+    },
+    {
+      "number": 6,
+      "text": "Rider got lost again. Third time this month."
+    },
+    {
+      "number": 7,
+      "text": "Payment page froze and I had to start over."
+    },
+    {
+      "number": 8,
+      "text": "Late every Friday. I have stopped ordering for dinner."
+    },
+    {
+      "number": 9,
+      "text": "Rice was stone cold when it reached me."
+    },
+    {
+      "number": 10,
+      "text": "Love the monthly lunch plan, great value."
+    },
+    {
+      "number": 11,
+      "text": "Waited, and my coupon never applied."
+    },
+    {
+      "number": 12,
+      "text": "Card declined but the money was still taken."
+    },
+    {
+      "number": 13,
+      "text": "Ordered lunch, it came at 3 pm."
+    },
+    {
+      "number": 14,
+      "text": "I'm vegetarian. Can you let me hide non-veg dishes?"
+    },
+    {
+      "number": 15,
+      "text": "App crashed when I pressed Pay."
+    },
+    {
+      "number": 16,
+      "text": "No update for an hour, then the food finally showed up."
+    },
+    {
+      "number": 17,
+      "text": "Soup was lukewarm and the lid was loose."
+    },
+    {
+      "number": 18,
+      "text": "UPI keeps failing on my phone."
+    },
+    {
+      "number": 19,
+      "text": "Delivery took forever even though the restaurant is nearby."
+    },
+    {
+      "number": 20,
+      "text": "Let me set veg only once so I don't have to check every dish."
+    },
+    {
+      "number": 21,
+      "text": "Order was late and nobody called me."
+    },
+    {
+      "number": 22,
+      "text": "Money was cut from my account but no order was placed."
+    },
+    {
+      "number": 23,
+      "text": "Rotis were cold and hard."
+    },
+    {
+      "number": 24,
+      "text": "It is 9 pm and I am still waiting for my 7:30 order."
+    }
+  ],
+  "problems": [
+    {
+      "id": "demo-1",
+      "title": "Payment and checkout failures",
+      "summary": "Customers experience payment errors, double charges, and frozen checkout pages.",
+      "kind": "complaint",
+      "severity": "high",
+      "mentions": 7,
+      "quotes": [
+        {
+          "review": 2,
+          "text": "Paid twice and the order still failed. Fix this!"
+        },
+        {
+          "review": 7,
+          "text": "Payment page froze and I had to start over."
+        },
+        {
+          "review": 11,
+          "text": "Waited, and my coupon never applied."
+        },
+        {
+          "review": 12,
+          "text": "Card declined but the money was still taken."
+        },
+        {
+          "review": 15,
+          "text": "App crashed when I pressed Pay."
+        },
+        {
+          "review": 18,
+          "text": "UPI keeps failing on my phone."
+        },
+        {
+          "review": 22,
+          "text": "Money was cut from my account but no order was placed."
+        }
+      ]
+    },
+    {
+      "id": "demo-2",
+      "title": "Late delivery times",
+      "summary": "Orders arrive long after customers expect them.",
+      "kind": "complaint",
+      "severity": "medium",
+      "mentions": 7,
+      "quotes": [
+        {
+          "review": 1,
+          "text": "Food came 50 minutes late."
+        },
+        {
+          "review": 8,
+          "text": "Late every Friday. I have stopped ordering for dinner."
+        },
+        {
+          "review": 13,
+          "text": "Ordered lunch, it came at 3 pm."
+        },
+        {
+          "review": 16,
+          "text": "No update for an hour, then the food finally showed up."
+        },
+        {
+          "review": 19,
+          "text": "Delivery took forever even though the restaurant is nearby."
+        },
+        {
+          "review": 21,
+          "text": "Order was late and nobody called me."
+        },
+        {
+          "review": 24,
+          "text": "It is 9 pm and I am still waiting for my 7:30 order."
+        }
+      ]
+    },
+    {
+      "id": "demo-3",
+      "title": "Food arrives cold",
+      "summary": "Hot dishes are cold or lukewarm on arrival.",
+      "kind": "complaint",
+      "severity": "medium",
+      "mentions": 4,
+      "quotes": [
+        {
+          "review": 3,
+          "text": "Curry arrived cold. Not worth the price."
+        },
+        {
+          "review": 9,
+          "text": "Rice was stone cold when it reached me."
+        },
+        {
+          "review": 17,
+          "text": "Soup was lukewarm and the lid was loose."
+        },
+        {
+          "review": 23,
+          "text": "Rotis were cold and hard."
+        }
+      ]
+    },
+    {
+      "id": "demo-4",
+      "title": "Delivery riders get lost",
+      "summary": "Riders repeatedly lose their way to the customer.",
+      "kind": "complaint",
+      "severity": "medium",
+      "mentions": 1,
+      "quotes": [
+        {
+          "review": 6,
+          "text": "Rider got lost again. Third time this month."
+        }
+      ]
+    },
+    {
+      "id": "demo-5",
+      "title": "Add vegetarian menu filter",
+      "summary": "Customers want to see only vegetarian dishes.",
+      "kind": "request",
+      "severity": "low",
+      "mentions": 3,
+      "quotes": [
+        {
+          "review": 4,
+          "text": "Please add a veg-only filter to the menu."
+        },
+        {
+          "review": 14,
+          "text": "I'm vegetarian. Can you let me hide non-veg dishes?"
+        },
+        {
+          "review": 20,
+          "text": "Let me set veg only once so I don't have to check every dish."
+        }
+      ]
+    },
+    {
+      "id": "demo-6",
+      "title": "Positive feedback",
+      "summary": "Customers like the food and the lunch plan.",
+      "kind": "praise",
+      "severity": "low",
+      "mentions": 2,
+      "quotes": [
+        {
+          "review": 5,
+          "text": "Best dal in town, my office loves it."
+        },
+        {
+          "review": 10,
+          "text": "Love the monthly lunch plan, great value."
+        }
+      ]
+    }
+  ],
+  "ungrouped": [],
+  "removedQuotes": 0
+}
