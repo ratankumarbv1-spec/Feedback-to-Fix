@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AppError } from "./errors.ts";
-import { AiBusyError, askGemini, BACKUP_MODEL, MODEL, type AskAi } from "./gemini.ts";
+import { AiBusyError, askGemini, BACKUP_MODEL, MODEL, type AiRequest, type AskAi } from "./gemini.ts";
 import { aiReplySchema, buildAnalysis, type Analysis } from "./problems.ts";
 import type { Review } from "./reviews.ts";
 
@@ -105,7 +105,7 @@ export async function sortIntoGroups(reviews: Review[], groups: Group[], askAi: 
 }
 
 // Asks the AI and reads its reply. If that fails, it tries once more, with the backup model if the main one is busy.
-async function askTwice<T>(askAi: AskAi, request: Omit<Parameters<AskAi>[0], "model">, read: (reply: string) => T): Promise<T> {
+export async function askTwice<T>(askAi: AskAi, request: AiRequest, read: (reply: string) => T, safe = "Your reviews are saved"): Promise<T> {
   let model = MODEL;
   let busy = false;
 
@@ -123,11 +123,11 @@ async function askTwice<T>(askAi: AskAi, request: Omit<Parameters<AskAi>[0], "mo
       }
     }
   }
-  if (busy) throw new AppError("The AI is very busy right now. Your reviews are saved, so try again in a minute.", 503);
-  throw new AppError("The AI didn't finish. Your reviews are saved, so you can try again.", 502);
+  if (busy) throw new AppError(`The AI is very busy right now. ${safe}, so try again in a minute.`, 503);
+  throw new AppError(`The AI didn't finish. ${safe}, so you can try again.`, 502);
 }
 
-function readReply<T>(text: string, schema: z.ZodType<T>): T {
+export function readReply<T>(text: string, schema: z.ZodType<T>): T {
   let data: unknown;
   try {
     data = JSON.parse(text);

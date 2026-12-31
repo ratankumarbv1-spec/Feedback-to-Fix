@@ -1,0 +1,21 @@
+number,kind,expected_group
+1,complaint,Missed deadlines
+2,complaint,Poor communication
+3,complaint,Bugs after launch
+4,complaint,Surprise costs
+5,praise,Praise
+6,complaint,Missed deadlines
+7,complaint,Poor communication
+8,complaint,Bugs after launch
+9,request,Better handover documents
+10,complaint,Surprise costs
+11,praise,Praise
+12,complaint,Poor communication
+13,complaint,Missed deadlines
+14,complaint,Bugs after launch
+15,complaint,Surprise costs
+16,request,Better handover documents
+17,complaint,Poor communication
+18,complaint,Bugs after launch
+19,praise,Praise
+20,complaint,Missed deadlines

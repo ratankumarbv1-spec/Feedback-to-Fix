@@ -134,7 +134,7 @@ async function saveAnalysis(db: Db, projectId: string, analysis: Analysis): Prom
 }
 
 // Adds one to today's count, unless the user has reached the limit. One statement, so it can't be raced.
-async function useDailyRun(db: Db, userId: string): Promise<void> {
+export async function useDailyRun(db: Db, userId: string): Promise<void> {
   const rows = await db.insert(aiUsage)
     .values({ userId, day: sql`current_date`, runs: 1 })
     .onConflictDoUpdate({
@@ -144,7 +144,7 @@ async function useDailyRun(db: Db, userId: string): Promise<void> {
     })
     .returning({ runs: aiUsage.runs });
   if (rows.length === 0) {
-    throw new AppError(`You've used all ${DAILY_RUNS} AI runs for today. Your reviews are saved, so please try again tomorrow.`, 429);
+    throw new AppError(`You've used all ${DAILY_RUNS} AI runs for today. Your work is safe, so please try again tomorrow.`, 429);
   }
 }
 

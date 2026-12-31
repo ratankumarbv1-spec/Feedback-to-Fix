@@ -1,0 +1,31 @@
+number,kind,expected_group
+1,complaint,Missing items
+2,complaint,Expired or poor quality items
+3,complaint,Late delivery
+4,complaint,Refund refused
+5,complaint,Unexpected extra charges
+6,complaint,Missing items
+7,praise,Praise
+8,complaint,Expired or poor quality items
+9,complaint,Orders cancelled
+10,complaint,Refund refused
+11,complaint,Missing items
+12,complaint,Unexpected extra charges
+13,complaint,Expired or poor quality items
+14,complaint,Late delivery
+15,complaint,Orders cancelled
+16,complaint,Refund refused
+17,praise,Praise
+18,complaint,Expired or poor quality items
+19,complaint,Missing items
+20,complaint,Unexpected extra charges
+21,complaint,Late delivery
+22,complaint,Refund refused
+23,complaint,Expired or poor quality items
+24,complaint,Missing items
+25,praise,Praise
+26,complaint,Orders cancelled
+27,complaint,Expired or poor quality items
+28,complaint,Refund refused
+29,complaint,Unexpected extra charges
+30,complaint,Late delivery

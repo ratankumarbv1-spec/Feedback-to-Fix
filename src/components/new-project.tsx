@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { parseCsv, parsePastedText, type Review } from "@/lib/reviews";
+import { FILE_TYPES, readFiles } from "@/lib/read-file";
+import { MAX_REVIEWS, parsePastedText, type Review } from "@/lib/reviews";
 import { Reading } from "./reading";
 import { button, ErrorNote, Split } from "./ui";
 
@@ -12,20 +13,29 @@ export function NewProject() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [text, setText] = useState("");
-  const [csv, setCsv] = useState<{ name: string; reviews: Review[] } | null>(null);
+  const [note, setNote] = useState("");
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const pastedCount = text.split("\n").filter((line) => line.trim()).length;
-  const count = csv ? csv.reviews.length : pastedCount;
+  const count = text.split("\n").filter((line) => line.trim()).length;
 
-  async function chooseFile(file: File) {
+  // Whatever the file type, its reviews land in the text box, so the user can check them first.
+  async function addFiles(files: File[]) {
     setError("");
+    setNote("");
+    setLoading(true);
     try {
-      setCsv({ name: file.name, reviews: parseCsv(await file.text()) });
+      const { reviews, usedAi } = await readFiles(files);
+      setText((before) => [before.trim(), ...reviews].filter(Boolean).join("\n"));
+      const added = `${reviews.length} ${reviews.length === 1 ? "review" : "reviews"} added.`;
+      setNote(usedAi
+        ? `${added} The AI read them from your file, so compare them with the original before you analyse.`
+        : `${added} Check that each review is on its own line.`);
     } catch (e) {
-      setCsv(null);
       setError(e instanceof Error ? e.message : "We couldn't read that file.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -34,7 +44,7 @@ export function NewProject() {
     if (!name.trim()) return setError("Give your project a name.");
     let reviews: Review[];
     try {
-      reviews = csv ? csv.reviews : parsePastedText(text);
+      reviews = parsePastedText(text);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Please check your reviews.");
       return;
@@ -66,8 +76,8 @@ export function NewProject() {
   const panel = (
     <>
       <h1 className="text-3xl sm:text-4xl">New project</h1>
-      <p className="mt-4 text-ash">Add up to 100 reviews. The AI sorts them into problems, and every quote is checked against the original.</p>
-      <p className="mt-4 text-ash">Use made-up or public reviews only. They are sent to Google&apos;s AI.</p>
+      <p className="mt-4 text-ash">Add up to {MAX_REVIEWS} reviews to each project. The AI sorts them into problems, and every quote is checked against the original.</p>
+      <p className="mt-4 text-ash">Use made-up or public reviews only. They are sent to Google&apos;s AI, so crop people&apos;s names out of screenshots first.</p>
     </>
   );
 
@@ -79,47 +89,34 @@ export function NewProject() {
         <label htmlFor="name" className="font-semibold">Project name</label>
         <input
           id="name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)}
-          placeholder="TiffinBox, December" className={`${field} mb-6 block w-full max-w-md`}
+          placeholder="Enter your project name" className={`${field} mb-6 block w-full max-w-md`}
         />
-        {csv ? (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-semibold">{csv.name}</p>
-              <button className={button.text} onClick={() => setCsv(null)}>Remove file</button>
-            </div>
-            <ol className="mt-3 max-h-96 overflow-y-auto rounded-[3px] bg-white">
-              {csv.reviews.map((r) => (
-                <li key={r.number} className="flex gap-5 border-b border-silver px-5 py-2.5">
-                  <span className="w-6 shrink-0 text-slate">{r.number}</span><span className="min-w-0 break-words">{r.text}</span>
-                </li>
-              ))}
-            </ol>
-          </>
-        ) : (
-          <>
-            <label htmlFor="reviews" className="font-semibold">Reviews, one per line</label>
-            <textarea
-              id="reviews" rows={11} value={text} onChange={(e) => setText(e.target.value)}
-              placeholder={"Food came 50 minutes late.\nPaid twice and the order still failed."} className={`${field} block w-full`}
-            />
-          </>
-        )}
+        <label htmlFor="reviews" className="font-semibold">Reviews</label>
+        <textarea
+          id="reviews" rows={12} value={text} disabled={loading} onChange={(e) => setText(e.target.value)}
+          placeholder="Type or paste your reviews here. Put each review on its own line." className={`${field} block w-full disabled:opacity-60`}
+        />
+        <p role="status" className="mt-3 text-slate">
+          {loading ? "Reading your file…" : note || "Or upload a CSV, text, Word or PDF file, or up to 5 screenshots. PDFs and screenshots are read by the AI, which uses 1 of your daily runs."}
+        </p>
 
         {error && <div className="mt-5"><ErrorNote>{error}</ErrorNote></div>}
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <button className={button.red} onClick={saveAndAnalyse}>Analyse feedback</button>
-          <label className={`${button.outline} has-focus-visible:outline-2 has-focus-visible:outline-offset-3`}>
-            Upload CSV
+          <button className={button.red} onClick={saveAndAnalyse} disabled={loading}>Analyse feedback</button>
+          <label className={`${button.outline} has-focus-visible:outline-2 has-focus-visible:outline-offset-3 ${loading ? "pointer-events-none opacity-60" : ""}`}>
+            Upload files
             <input
-              type="file" accept=".csv,text/csv" className="sr-only"
+              type="file" accept={FILE_TYPES} multiple className="sr-only" disabled={loading}
               onChange={(e) => {
-                const file = e.target.files?.[0];
+                const files = [...(e.target.files ?? [])];
                 e.target.value = ""; // lets the same file be chosen again
-                if (file) void chooseFile(file);
+                if (files.length > 0) void addFiles(files);
               }}
             />
           </label>
-          <span className="ml-1 text-slate">{count} {count === 1 ? "review" : "reviews"}</span>
+          <span className={`ml-1 ${count > MAX_REVIEWS ? "font-semibold text-signal" : "text-slate"}`}>
+            {count} of {MAX_REVIEWS} reviews{count > MAX_REVIEWS && `. Remove ${count - MAX_REVIEWS} to continue.`}
+          </span>
         </div>
       </div>
     </Split>

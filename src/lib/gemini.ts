@@ -4,12 +4,14 @@ import { AppError } from "./errors.ts";
 export const MODEL = "gemini-3.5-flash-lite";
 export const BACKUP_MODEL = "gemini-3.1-flash-lite"; // used only when the main model is busy
 
-export type AskAi = (request: { model: string; instructions: string; input: string; schema: object }) => Promise<string>;
+export type AiFile = { mimeType: string; data: string }; // data is base64
+export type AiRequest = { instructions: string; input: string; schema: object; files?: AiFile[] };
+export type AskAi = (request: AiRequest & { model: string }) => Promise<string>;
 
 export class AiBusyError extends Error {}
 
 // Sends one request to Gemini and returns its reply as text.
-export const askGemini: AskAi = async ({ model, instructions, input, schema }) => {
+export const askGemini: AskAi = async ({ model, instructions, input, schema, files = [] }) => {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
 
@@ -22,7 +24,7 @@ export const askGemini: AskAi = async ({ model, instructions, input, schema }) =
   try {
     const response = await client.models.generateContent({
       model,
-      contents: input,
+      contents: [{ role: "user", parts: [...files.map((file) => ({ inlineData: file })), { text: input }] }],
       config: {
         systemInstruction: instructions,
         responseMimeType: "application/json",

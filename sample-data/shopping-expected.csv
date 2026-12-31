@@ -1,0 +1,31 @@
+number,kind,expected_group
+1,complaint,Wrong or damaged item
+2,complaint,Marked delivered but not received
+3,complaint,Refund delayed
+4,complaint,Unhelpful customer support
+5,complaint,Fake products
+6,request,Choose a delivery time
+7,praise,Praise
+8,complaint,Wrong or damaged item
+9,complaint,Marked delivered but not received
+10,complaint,Refund delayed
+11,complaint,Unhelpful customer support
+12,complaint,Wrong or damaged item
+13,complaint,Marked delivered but not received
+14,complaint,Refund delayed
+15,complaint,Fake products
+16,complaint,Unhelpful customer support
+17,praise,Praise
+18,complaint,Wrong or damaged item
+19,request,Choose a delivery time
+20,complaint,Marked delivered but not received
+21,complaint,Refund delayed
+22,complaint,Wrong or damaged item
+23,complaint,Fake products
+24,complaint,Unhelpful customer support
+25,complaint,Wrong or damaged item
+26,praise,Praise
+27,complaint,Marked delivered but not received
+28,complaint,Refund delayed
+29,request,Choose a delivery time
+30,complaint,Refund delayed

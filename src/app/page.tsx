@@ -9,7 +9,7 @@ import { signIn } from "./actions";
 const frame = "mx-auto w-full max-w-7xl px-5 sm:px-10";
 
 const steps = [
-  { title: "Add your reviews", text: "Paste them or upload a CSV. The AI sorts them into problems and puts the most urgent first." },
+  { title: "Add your reviews", text: "Paste them, or upload a file or screenshots. The AI sorts them into problems and puts the most urgent first." },
   { title: "Check the evidence", text: "Each problem shows the customers' own words. If a quote isn't in the original review, it's removed." },
   { title: "Correct the AI", text: "Move any review it got wrong. Your corrections become a test, so you can see if it agrees with you next time." },
   { title: "Hand it over", text: "Copy a problem as a ready-made task and paste it into GitHub or Jira." },

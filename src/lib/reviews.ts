@@ -6,6 +6,9 @@ export const MAX_REVIEWS = 100;
 export const MAX_REVIEW_LENGTH = 1000;
 
 const REVIEW_COLUMNS = ["review", "reviews", "text", "feedback", "comment"];
+export const MAX_UPLOAD = 4_000_000; // bytes. Vercel refuses requests over 4.5 MB.
+export const MAX_AI_FILES = 5;
+
 const BAD_FILE = "We couldn't read that file. Upload a CSV with a review column.";
 
 // Tidies spaces, drops blank reviews, checks the limits, and numbers what is left.
